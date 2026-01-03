@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fighting Game Sederhana</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7), 0 0 20px rgba(255, 0, 0, 0.5);
+            color: #ffcc00;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        #game-canvas {
+            border: 4px solid #ffcc00;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            background: #000;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            margin: 0 auto 20px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+        }
+
+        .health-bar-container {
+            width: 350px;
+            height: 30px;
+            background: #333;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #555;
+        }
+
+        .health-bar {
+            height: 100%;
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .player-health .health-bar {
+            background: linear-gradient(to right, #ff0000, #ff6600);
+        }
+
+        .enemy-health .health-bar {
+            background: linear-gradient(to right, #ff0000, #ff6600);
+        }
+
+        .player-health {
+            text-align: left;
+        }
+
+        .enemy-health {
+            text-align: right;
+        }
+
+        .character-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #ffcc00;
+        }
+
+        .controls {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .control-btn {
+            width: 80px;
+            height: 80px;
+            margin: 5px;
+            border-radius: 50%;
+            border: 3px solid #ffcc00;
+            font-size: 14px;
+            cursor: pointer;
+            background: linear-gradient(to bottom, #444, #222);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #888, 0 8px 10px rgba(0, 0, 0, 0.5);
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #888, 0 3px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .punch-btn {
+            background: linear-gradient(to bottom, #ff3333, #cc0000);
+        }
+
+        .jump-btn {
+            background: linear-gradient(to bottom, #33cc33, #00aa00);
+        }
+
+        .movement-btn {
+            background: linear-gradient(to bottom, #3366cc, #0033aa);
+        }
+
+        .instructions {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+            font-size: 1rem;
+        }
+
+        .instructions p {
+            margin: 5px 0;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Character Selection Screen */
+        .selection-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            z-index: 100;
+        }
+
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .character-card {
+            width: 200px;
+            height: 300px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #ffcc00;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 15px;
+        }
+
+        .character-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.7);
+        }
+
+        .character-card.selected {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 204, 0, 1);
+            border: 3px solid #ffff00;
+        }
+
+        .character-preview {
+            width: 120px;
+            height: 160px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .character-name-selection {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+
+        .character-stats {
+            font-size: 0.9rem;
+            color: #ddd;
+        }
+
+        .character-stats div {
+            margin: 3px 0;
+        }
+
+        .select-btn {
+            background: linear-gradient(to bottom, #ffcc00, #ff9900);
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .select-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .select-btn:active {
+            transform: translateY(1px);
+        }
+
+        .screen-title {
+            font-size: 2.5rem;
+            color: #ffcc00;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+
+        .game-screen {
+            display: block;
+        }
+
+        .selection-screen.hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .control-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 12px;
+            }
+
+            #game-canvas {
+                width: 95%;
+                height: auto;
+            }
+
+            .game-info {
+                width: 95%;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .health-bar-container {
+                width: 100%;
+            }
+
+            .character-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .character-card {
+                width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Character Selection Screen -->
+    <div class="selection-screen" id="selection-screen">
+        <h1 class="screen-title">PILIH KARAKTERMU</h1>
+
+        <div class="character-grid">
+            <div class="character-card" data-character="warrior">
+                <div class="character-preview">
+                    <div style="width: 60px; height: 80px; background: #ff5555; position: relative;">
+                        <div style="width: 20px; height: 20px; background: #ffcc99; border-radius: 50%; position: absolute; top: -10px; left: 20px;"></div>
+                        <div style="width: 8px; height: 20px; background: #ffcc99; position: absolute; left: -8px; top: 15px;"></div>
+                        <div style="width: 8px; height: 20px; background: #ffcc99; position: absolute; right: -8px; top: 15px;"></div>
+                        <div style="width: 10px; height: 20px; background: #ff5555; position: absolute; left: -5px; bottom: 0;"></div>
+                        <div style="width: 10px; height: 20px; background: #ff5555; position: absolute; right: -5px; bottom: 0;"></div>
+                    </div>
+                </div>
+                <div class="character-name-selection">Warrior</div>
+                <div class="character-stats">
+                    <div>Health: 100</div>
+                    <div>Speed: 7</div>
+                    <div>Power: 8</div>
+                </div>
+            </div>
+
+            <div class="character-card" data-character="ninja">
+                <div class="character-preview">
+                    <div style="width: 60px; height: 80px; background: #5555ff; position: relative;">
+                        <div style="width: 20px; height: 20px; background: #ffcc99; border-radius: 50%; position: absolute; top: -10px; left: 20px;"></div>
+                        <div style="width: 8px; height: 20px; background: #ffcc99; position: absolute; left: -8px; top: 15px;"></div>
+                        <div style="width: 8px; height: 20px; background: #ffcc99; position: absolute; right: -8px; top: 15px;"></div>
+                        <div style="width: 10px; height: 20px; background: #5555ff; position: absolute; left: -5px; bottom: 0;"></div>
+                        <div style="width: 10px; height: 20px; background: #5555ff; position: absolute; right: -5px; bottom: 0;"></div>
+                    </div>
+                </div>
+                <div class="character-name-selection">Ninja</div>
+                <div class="character-stats">
+                    <div>Health: 80</div>
+                    <div>Speed: 9</div>
+                    <div>Power: 6</div>
+                </div>
+            </div>
+
+            <div class="character-card" data-character="mage">
+                <div class="character-preview">
+                    <div style="width: 60px; height: 80px; background: #aa55ff; position: relative;">
+                        <div style="width: 20px; height: 20px; background: #ffcc99; border-radius: 50%; position: absolute; top: -10px; left: 20px;"></div>
+                        <div style="width: 8px; height: 20px; background: #ffcc99; position: absolute; left: -8px; top: 15px;"></div>
+                        <div style="width: 8px; height: 20px; background: #ffcc99; position: absolute; right: -8px; top: 15px;"></div>
+                        <div style="width: 10px; height: 20px; background: #aa55ff; position: absolute; left: -5px; bottom: 0;"></div>
+                        <div style="width: 10px; height: 20px; background: #aa55ff; position: absolute; right: -5px; bottom: 0;"></div>
+                    </div>
+                </div>
+                <div class="character-name-selection">Mage</div>
+                <div class="character-stats">
+                    <div>Health: 70</div>
+                    <div>Speed: 6</div>
+                    <div>Power: 9</div>
+                </div>
+            </div>
+
+            <div class="character-card" data-character="robot">
+                <div class="character-preview">
+                    <div style="width: 60px; height: 80px; background: #55ffaa; position: relative;">
+                        <div style="width: 20px; height: 20px; background: #ffcc99; border-radius: 50%; position: absolute; top: -10px; left: 20px;"></div>
+                        <div style="width: 8px; height: 20px; background: #ffcc99; position: absolute; left: -8px; top: 15px;"></div>
+                        <div style="width: 8px; height: 20px; background: #ffcc99; position: absolute; right: -8px; top: 15px;"></div>
+                        <div style="width: 10px; height: 20px; background: #55ffaa; position: absolute; left: -5px; bottom: 0;"></div>
+                        <div style="width: 10px; height: 20px; background: #55ffaa; position: absolute; right: -5px; bottom: 0;"></div>
+                    </div>
+                </div>
+                <div class="character-name-selection">Robot</div>
+                <div class="character-stats">
+                    <div>Health: 120</div>
+                    <div>Speed: 5</div>
+                    <div>Power: 7</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="select-btn" id="start-btn" disabled>MULAI PERTARUNGAN!</button>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="container" id="game-screen" style="display: none;">
+        <header>
+            <h1>Fighting Game</h1>
+            <div class="subtitle">Aksi pertarungan seru yang menantang!</div>
+        </header>
+
+        <div class="game-info">
+            <div class="player-health">
+                <div class="character-name" id="player-name">Player</div>
+                <div class="health-bar-container">
+                    <div id="player-health-bar" class="health-bar" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <div class="vs">VS</div>
+
+            <div class="enemy-health">
+                <div class="character-name" id="enemy-name">Enemy</div>
+                <div class="health-bar-container">
+                    <div id="enemy-health-bar" class="health-bar" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="game-canvas" width="800" height="600"></canvas>
+
+        <div class="controls">
+            <div class="control-row">
+                <button class="control-btn movement-btn" id="left-btn">← Kiri</button>
+                <button class="control-btn jump-btn" id="jump-btn">↑ Lompat</button>
+                <button class="control-btn movement-btn" id="right-btn">→ Kanan</button>
+            </div>
+            <div class="control-row">
+                <button class="control-btn punch-btn" id="punch-btn">Pukul</button>
+                <button class="control-btn" id="ability-btn" style="background: linear-gradient(to bottom, #aa55ff, #7722cc);">Kemampuan</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <p><strong>Kontrol:</strong> Sentuh tombol di atas untuk perangkat mobile. Untuk komputer: A/D (kiri/kanan), W (lompat), Spasi (pukul)</p>
+        </div>
+
+        <footer>
+            Nikmati pertarungan seru dan jadilah pemenang!
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
